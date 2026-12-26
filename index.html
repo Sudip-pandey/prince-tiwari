@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>This Will Find</title>
+<meta name="claude:search" content="A dark blue and black finder for Bollywood, Hollywood and Tollywood movies and web series. Search and filter titles, read release date, director and story, and see where to watch.">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;color-scheme:dark;--bg:#000;--navy:#08163a;--card:#0b1530;--line:#1d2f63;--text:#eef2ff;--mute:#9aa8cf;--blue:#4c82ff;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+*{box-sizing:inherit}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 Outfit,system-ui,sans-serif}
+header{background:linear-gradient(180deg,var(--navy),var(--bg));padding:64px 20px 32px;text-align:center}
+h1{font-size:clamp(2.4rem,8vw,4.5rem);margin:0;font-weight:800;line-height:1.05}
+header p{color:var(--mute)}
+input{width:min(640px,100%);padding:16px 24px;border-radius:40px;border:2px solid var(--line);background:#000;color:var(--text);font:inherit}
+nav{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:18px}
+button,.btn{font:inherit;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:30px;padding:8px 18px;cursor:pointer;text-decoration:none;transition:background .2s}
+button[aria-pressed=true],.btn{background:var(--blue);color:#000;font-weight:600}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+main{max-width:1100px;margin:auto;padding:16px 20px 60px;display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+.card{border-radius:14px;text-align:left;padding:18px;min-height:150px;display:flex;flex-direction:column;justify-content:flex-end;background:linear-gradient(160deg,#122a66,#030712);transition:transform .2s,border-color .2s}
+.card:hover{transform:translateY(-4px);border-color:var(--blue)}
+.card b{font-size:1.3rem;line-height:1.2}.card span{color:var(--mute);font-size:.9rem}
+dialog{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:18px;width:min(560px,92vw);padding:26px}
+dialog::backdrop{background:#000c}dt{color:var(--mute);font-size:.85rem}dd{margin:0 0 10px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.card{padding:0;overflow:hidden;justify-content:flex-start;gap:2px;padding-bottom:14px}.card>*{margin:0 14px}.card .cover{margin:0 0 10px;height:250px;display:flex;align-items:flex-end;padding:16px;color:#fff;font-size:1.8rem;font-weight:800;line-height:1.1;background:radial-gradient(circle at 75% 25%,hsl(var(--h) 80% 55%),transparent 45%),linear-gradient(160deg,hsl(var(--h) 60% 25%),#02040c)}.card .on{align-self:flex-start;margin-top:8px;padding:2px 10px;border-radius:20px;border:1px solid var(--blue);color:var(--text)}
+#none{grid-column:1/-1;text-align:center;color:var(--mute)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style></head><body>
+<header><h1>This Will Find</h1><p>Movies and web series from Bollywood, Hollywood and Tollywood</p>
+<input id="q" type="search" placeholder="Search a title, director or genre" aria-label="Search">
+<nav id="f"></nav></header>
+<main id="list"></main>
+<dialog id="d"></dialog>
+<script>
+// title | industry | type | release date | director/creator | genre | often on | story
+const data=`3 Idiots|Bollywood|Movie|25 December 2009|Rajkumar Hirani|Comedy drama|Prime Video|Two friends search for a lost college mate and remember how he taught them to question an education system built on pressure and marks.
+Dangal|Bollywood|Movie|23 December 2016|Nitesh Tiwari|Sports drama|Netflix|A former wrestler trains his daughters Geeta and Babita to win the medals he never could, based on a true story.
+Jawan|Bollywood|Movie|7 September 2023|Atlee|Action thriller|Netflix|A man with a hidden past leads a team of women in daring acts that expose corruption.
+Stree 2|Bollywood|Movie|15 August 2024|Amar Kaushik|Horror comedy|Prime Video|The town of Chanderi faces a new headless terror, and Vicky and his friends must stop it.
+The Ba***ds of Bollywood|Bollywood|Web series|18 September 2025|Aryan Khan|Satire drama|Netflix|An ambitious newcomer and his friends fight their way through the glamour and politics of the film industry.
+Panchayat|Bollywood|Web series|3 April 2020|Deepak Kumar Mishra|Comedy drama|Prime Video|An engineering graduate takes a job as a village council secretary and slowly finds his place in rural life.
+Sacred Games|Bollywood|Web series|6 July 2018|Anurag Kashyap, Vikramaditya Motwane|Crime thriller|Netflix|A Mumbai police officer gets a call from a gangster and has a short time to save the city.
+Inception|Hollywood|Movie|16 July 2010|Christopher Nolan|Science fiction thriller|Varies by country|A thief who steals secrets from dreams is asked to plant an idea instead.
+Oppenheimer|Hollywood|Movie|21 July 2023|Christopher Nolan|Biographical drama|Varies by country|The physicist J. Robert Oppenheimer leads the building of the first atomic bomb and lives with what follows.
+Dune: Part One|Hollywood|Movie|22 October 2021|Denis Villeneuve|Science fiction|Varies by country|Young Paul Atreides moves with his family to the desert planet Arrakis, where betrayal forces him to flee.
+Dune: Part Three|Hollywood|Movie|18 December 2026|Denis Villeneuve|Science fiction|In cinemas|Years after taking power, Paul Atreides faces the cost of his rule and plots against him.
+Dune: Part Two|Hollywood|Movie|1 March 2024|Denis Villeneuve|Science fiction|Varies by country|Paul Atreides joins the Fremen to fight those who destroyed his family, while fearing the future he sees.
+Stranger Things|Hollywood|Web series|15 July 2016|The Duffer Brothers|Science fiction horror|Netflix|A boy vanishes in a small town, leading his friends to a girl with powers and a frightening other world.
+Adolescence|Hollywood|Web series|13 March 2025|Philip Barantini (director)|Crime drama|Netflix|A 13-year-old boy is arrested over a classmate's killing. A British series, each episode filmed in one take.
+Baahubali 2: The Conclusion|Tollywood|Movie|28 April 2017|S. S. Rajamouli|Epic action|Varies by country|Shivudu learns why Kattappa killed Baahubali and sets out to reclaim the kingdom.
+RRR|Tollywood|Movie|25 March 2022|S. S. Rajamouli|Action drama|Netflix (Hindi), ZEE5|Two revolutionaries in 1920s India form a deep friendship before discovering they are on opposite sides.
+Kalki 2898 AD|Tollywood|Movie|27 June 2024|Nag Ashwin|Science fiction|Prime Video, Netflix (Hindi)|In a ruined future city, a bounty hunter and an ancient warrior clash over a woman carrying a promised child.
+Pushpa 2: The Rule|Tollywood|Movie|5 December 2024|Sukumar|Action drama|Netflix|Pushpa Raj tightens his grip on the red sandalwood trade while enemies close in.
+Dhootha|Tollywood|Web series|1 December 2023|Vikram K. Kumar|Supernatural thriller|Prime Video|A journalist finds newspaper scraps that predict deaths and must uncover their source.
+The Mandalorian|Hollywood|Web series|12 November 2019|Jon Favreau (creator)|Space adventure|Disney+ (JioHotstar in India)|A lone bounty hunter protects a mysterious child across the outer reaches of the galaxy.
+The Boys|Hollywood|Web series|26 July 2019|Eric Kripke (creator)|Superhero satire|Prime Video|A group of vigilantes takes on famous superheroes who abuse their powers.
+Iron Man|Hollywood|Movie|2 May 2008|Jon Favreau|Marvel superhero|Disney+ (JioHotstar in India)|A captured weapons maker builds an armoured suit and becomes a hero.
+The Incredible Hulk|Hollywood|Movie|13 June 2008|Louis Leterrier|Marvel superhero|Varies by country|Bruce Banner searches for a cure while the army hunts him.
+Iron Man 2|Hollywood|Movie|7 May 2010|Jon Favreau|Marvel superhero|Disney+ (JioHotstar in India)|Tony Stark faces failing health and a new enemy with a grudge.
+Thor|Hollywood|Movie|6 May 2011|Kenneth Branagh|Marvel superhero|Disney+ (JioHotstar in India)|An arrogant god is banished to Earth and must earn back his power.
+Captain America: The First Avenger|Hollywood|Movie|22 July 2011|Joe Johnston|Marvel superhero|Disney+ (JioHotstar in India)|A frail volunteer becomes a super soldier in the Second World War.
+The Avengers|Hollywood|Movie|4 May 2012|Joss Whedon|Marvel superhero|Disney+ (JioHotstar in India)|Heroes unite to stop Loki and an alien invasion.
+Iron Man 3|Hollywood|Movie|3 May 2013|Shane Black|Marvel superhero|Disney+ (JioHotstar in India)|Tony Stark must rebuild after a terrorist attack destroys his home.
+Thor: The Dark World|Hollywood|Movie|8 November 2013|Alan Taylor|Marvel superhero|Disney+ (JioHotstar in India)|Thor fights an ancient enemy seeking to darken the universe.
+Captain America: The Winter Soldier|Hollywood|Movie|4 April 2014|Anthony and Joe Russo|Marvel superhero|Disney+ (JioHotstar in India)|Steve Rogers uncovers a conspiracy inside SHIELD.
+Guardians of the Galaxy|Hollywood|Movie|1 August 2014|James Gunn|Marvel superhero|Disney+ (JioHotstar in India)|A band of outlaws teams up to protect a powerful orb.
+Avengers: Age of Ultron|Hollywood|Movie|1 May 2015|Joss Whedon|Marvel superhero|Disney+ (JioHotstar in India)|A peacekeeping program turns into a threat to humanity.
+Ant-Man|Hollywood|Movie|17 July 2015|Peyton Reed|Marvel superhero|Disney+ (JioHotstar in India)|A thief uses a shrinking suit to pull off a vital heist.
+Captain America: Civil War|Hollywood|Movie|6 May 2016|Anthony and Joe Russo|Marvel superhero|Disney+ (JioHotstar in India)|A dispute over government control splits the Avengers.
+Doctor Strange|Hollywood|Movie|4 November 2016|Scott Derrickson|Marvel superhero|Disney+ (JioHotstar in India)|An injured surgeon discovers the mystic arts.
+Guardians of the Galaxy Vol. 2|Hollywood|Movie|5 May 2017|James Gunn|Marvel superhero|Disney+ (JioHotstar in India)|Peter Quill meets his father.
+Spider-Man: Homecoming|Hollywood|Movie|7 July 2017|Jon Watts|Marvel superhero|Varies by country|Peter Parker balances school with taking on the Vulture.
+Thor: Ragnarok|Hollywood|Movie|3 November 2017|Taika Waititi|Marvel superhero|Disney+ (JioHotstar in India)|Thor races to save Asgard from Hela.
+Black Panther|Hollywood|Movie|16 February 2018|Ryan Coogler|Marvel superhero|Disney+ (JioHotstar in India)|T’Challa must defend his throne in Wakanda.
+Avengers: Infinity War|Hollywood|Movie|27 April 2018|Anthony and Joe Russo|Marvel superhero|Disney+ (JioHotstar in India)|The Avengers try to stop Thanos collecting the Infinity Stones.
+Ant-Man and the Wasp|Hollywood|Movie|6 July 2018|Peyton Reed|Marvel superhero|Disney+ (JioHotstar in India)|A rescue mission into the quantum realm.
+Captain Marvel|Hollywood|Movie|8 March 2019|Anna Boden, Ryan Fleck|Marvel superhero|Disney+ (JioHotstar in India)|A warrior uncovers her forgotten past on Earth.
+Avengers: Endgame|Hollywood|Movie|26 April 2019|Anthony and Joe Russo|Marvel superhero|Disney+ (JioHotstar in India)|The surviving heroes try to undo the damage Thanos caused.
+Spider-Man: Far From Home|Hollywood|Movie|2 July 2019|Jon Watts|Marvel superhero|Varies by country|A school trip to Europe turns into a new fight.
+Black Widow|Hollywood|Movie|9 July 2021|Cate Shortland|Marvel superhero|Disney+ (JioHotstar in India)|Natasha Romanoff confronts her past.
+Shang-Chi and the Legend of the Ten Rings|Hollywood|Movie|3 September 2021|Destin Daniel Cretton|Marvel superhero|Disney+ (JioHotstar in India)|A young man faces his father and the Ten Rings.
+Eternals|Hollywood|Movie|5 November 2021|Chloé Zhao|Marvel superhero|Disney+ (JioHotstar in India)|Ancient protectors reunite to defend Earth.
+Spider-Man: No Way Home|Hollywood|Movie|17 December 2021|Jon Watts|Marvel superhero|Varies by country|A spell gone wrong brings visitors from other universes.
+Doctor Strange in the Multiverse of Madness|Hollywood|Movie|6 May 2022|Sam Raimi|Marvel superhero|Disney+ (JioHotstar in India)|Strange protects a girl who can travel between universes.
+Thor: Love and Thunder|Hollywood|Movie|8 July 2022|Taika Waititi|Marvel superhero|Disney+ (JioHotstar in India)|Thor confronts a killer of gods.
+Black Panther: Wakanda Forever|Hollywood|Movie|11 November 2022|Ryan Coogler|Marvel superhero|Disney+ (JioHotstar in India)|Wakanda mourns its king and faces a new power from the sea.
+Ant-Man and the Wasp: Quantumania|Hollywood|Movie|17 February 2023|Peyton Reed|Marvel superhero|Disney+ (JioHotstar in India)|The family is pulled into the quantum realm.
+Guardians of the Galaxy Vol. 3|Hollywood|Movie|5 May 2023|James Gunn|Marvel superhero|Disney+ (JioHotstar in India)|The team fights to save Rocket.
+The Marvels|Hollywood|Movie|10 November 2023|Nia DaCosta|Marvel superhero|Disney+ (JioHotstar in India)|Three heroes find their powers entangled.
+Deadpool & Wolverine|Hollywood|Movie|26 July 2024|Shawn Levy|Marvel superhero|Disney+ (JioHotstar in India)|Deadpool recruits Wolverine to save his world.
+Captain America: Brave New World|Hollywood|Movie|14 February 2025|Julius Onah|Marvel superhero|Disney+ (JioHotstar in India)|Sam Wilson is drawn into an international crisis.
+Thunderbolts*|Hollywood|Movie|2 May 2025|Jake Schreier|Marvel superhero|Disney+ (JioHotstar in India)|A team of misfits is forced to work together.
+The Fantastic Four: First Steps|Hollywood|Movie|25 July 2025|Matt Shakman|Marvel superhero|Disney+ (JioHotstar in India)|Marvel’s first family defends their world from Galactus.
+Spider-Man: Brand New Day|Hollywood|Movie|31 July 2026|Destin Daniel Cretton|Marvel superhero|Varies by country|Peter Parker starts over in a city that has forgotten him.
+Avengers: Doomsday|Hollywood|Movie|18 December 2026|Anthony and Joe Russo|Marvel superhero|In cinemas|Heroes from different universes face Doctor Doom.`.split('\n').map(l=>l.split('|'));
+const $=id=>document.getElementById(id);let filter='All';
+const el=(t,x,c)=>{const e=document.createElement(t);if(x)e.textContent=x;if(c)e.className=c;return e};
+['All','Marvel','Bollywood','Hollywood','Tollywood','Movie','Web series','Netflix','Prime Video','Disney+','Newest'].forEach(n=>{const b=el('button',n);b.setAttribute('aria-pressed',n==filter);b.onclick=()=>{filter=n;[...$('f').children].forEach(c=>c.setAttribute('aria-pressed',c==b));draw()};$('f').append(b)});
+// original genre scenes, not official posters
+function scene(g,h,n){const c=(s,l)=>`hsl(${h},${s}%,${l}%)`;let art='';
+if(/science|space/i.test(g)){for(let i=0;i<40;i++)art+=`<circle cx='${(i*67+n*13)%300}' cy='${(i*41+n*7)%200}' r='${i%3?1:2}' fill='white'/>`;art+=`<circle cx='200' cy='100' r='48' fill='${c(70,55)}'/><ellipse cx='200' cy='100' rx='82' ry='16' fill='none' stroke='white' stroke-width='3'/>`}
+else if(/crime|thriller|action|superhero/i.test(g)){art=`<circle cx='220' cy='70' r='34' fill='${c(90,70)}'/>`;for(let i=0;i<9;i++){const x=i*34,y=110+(i*53+n*11)%90;art+=`<rect x='${x}' y='${y}' width='30' height='${300-y}' fill='#030712'/>`;for(let j=y+10;j<220;j+=22)art+=`<rect x='${x+8}' y='${j}' width='5' height='8' fill='#ffd66b'/>`}}
+else{art=`<circle cx='${70+n*7%160}' cy='100' r='45' fill='${c(90,72)}'/><path d='M0 190 Q80 110 170 180 T300 160 V300 H0Z' fill='${c(45,20)}'/><path d='M0 230 Q110 170 200 225 T300 215 V300 H0Z' fill='#030712'/>`}
+const svg=`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 300'><rect width='300' height='300' fill='${c(55,28)}'/>${art}</svg>`;
+return `linear-gradient(transparent 55%,#000d),url("data:image/svg+xml,${encodeURIComponent(svg)}") center/cover`}
+function draw(){const q=$('q').value.trim().toLowerCase();
+let r=data.filter(m=>(filter=='All'||filter=='Newest'||m[1]==filter||m[2]==filter||m[6].includes(filter)||m[5].includes(filter))&&m.join(' ').toLowerCase().includes(q));
+if(filter=='Newest')r=[...r].sort((a,b)=>new Date(b[3])-new Date(a[3]));
+$('list').replaceChildren(...r.map(m=>{const b=el('button','','card');const cv=el('div',m[0],'cover');cv.style.setProperty('--h',[...m[5]].reduce((s,c)=>s+c.charCodeAt(0),0)%360);cv.setAttribute('aria-hidden','true');cv.style.background=scene(m[5],+cv.style.getPropertyValue('--h'),m[0].length);b.append(cv,el('b',m[0]),el('span',m[1]+', '+m[2].toLowerCase()),el('span',m[3]),el('span',m[6]=='Varies by country'?'Check availability':m[6],'on'));b.onclick=()=>open(m);return b}));
+if(!r.length){const p=el('p','This title isn’t in the collection yet. ');p.id='none';const a=el('a','Search for it on JustWatch','btn');a.href='https://www.justwatch.com/in/search?q='+encodeURIComponent(q);a.target='_blank';p.append(a);$('list').append(p)}}
+function open([t,i,k,date,dir,g,on,story]){const d=$('d'),dl=el('dl');
+[['Release date',date],[k=='Movie'?'Director':'Director or creator',dir],['Genre',g],['Industry',i+', '+k.toLowerCase()],['Often on',on]].forEach(([a,b])=>dl.append(el('dt',a),el('dd',b)));
+const a=el('a','Check where to watch','btn');a.href='https://www.justwatch.com/in/search?q='+encodeURIComponent(t);a.target='_blank';
+const c=el('button','Close');c.onclick=()=>d.close();const row=el('div','','row');row.append(a,c);
+d.replaceChildren(el('h2',t),el('p',story),dl,row);d.showModal()}
+$('q').oninput=draw;draw();
+</script></body></html>
